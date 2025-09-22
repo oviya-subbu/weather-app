@@ -172,6 +172,29 @@ function displayCurrentWeather(weather_obj) {
     changeTempUnit();
 }
 
+// Add rain animation if weather is Rain
+function addRainAnimation(container) {
+    for (let i = 0; i < 50; i++) {
+        const drop = document.createElement('div');
+        drop.classList.add('raindrop');
+        drop.style.left = `${Math.random() * 100}%`;
+        drop.style.top = `-${Math.random() * 200}px`;
+        drop.style.animationDuration = `${Math.random() * 2 + 1}s`;
+        drop.style.animationDelay = `${Math.random() * 2}s`;
+        container.appendChild(drop);
+    }
+}
+
+// Toggle temperature unit display in Today's weather data
+function changeTempUnit() {
+    const current_temp = document.getElementById('current-temp');
+    if (toggle.firstElementChild.classList.contains('to-f')) {
+        current_temp.innerHTML = `&#x1F321 Temperature: ${fahrenheit}&degF`;
+    } else {
+        current_temp.innerHTML = `&#x1F321 Temperature: ${tempInCelsius}&degC`;
+    }
+}
+
 // Fetch current weather using city name
 async function fetchWeather() {
     // console.log('city', city_name);
