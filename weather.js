@@ -104,6 +104,17 @@ city_input.addEventListener('click', function (event) {
     if(recentCities.length > 0) toggleDropdown(true);
 })
 
+// Event: Current Location button click
+current_location_btn.addEventListener('click', function () {
+    isUsingCurrentLocation = true;
+    city_input.value = '';
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+    } else {
+        alert("Geolocation not supported");
+    }
+});
+
 // Fetch current weather using city name
 async function fetchWeather() {
     // console.log('city', city_name);
@@ -193,5 +204,38 @@ function displayForecast(forecast_weather) {
             })
             forecast_container.appendChild(div);
         });
+    }
+}
+
+// Fetch weather using geolocation
+async function showPosition(position) {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        city_name = data.name;
+    } catch (err) {
+        alert("Unable to fetch weather data.");
+    }
+    fetchWeather();
+}
+
+// Handle geolocation errors
+function showError(error) {
+    switch (error.code) {
+        case error.PERMISSION_DENIED:
+            alert("You denied the request for location.");
+            break;
+        case error.POSITION_UNAVAILABLE:
+            alert("Location info unavailable.");
+            break;
+        case error.TIMEOUT:
+            alert("Request to get location timed out.");
+            break;
+        default:
+            alert("An unknown error occurred.");
     }
 }
