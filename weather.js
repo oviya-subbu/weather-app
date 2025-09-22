@@ -115,6 +115,12 @@ current_location_btn.addEventListener('click', function () {
     }
 });
 
+// Validate city using regex
+function validateCity(city_name) {
+    const regex = /^[A-Za-z\s]+$/;
+    return regex.test(city_name);
+}
+
 // Fetch current weather using city name
 async function fetchWeather() {
     // console.log('city', city_name);
