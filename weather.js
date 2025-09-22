@@ -1,0 +1,137 @@
+// OpenWeatherMap API Key
+const API_KEY = '2bbd49ccd3945ae60038ca95772d1154';
+
+let current_weather_data;
+let forecast_data;
+let city_name;
+let recentCities = [];
+const today = new Date();
+let current_month = (today.getMonth() + 1).toString();
+if (current_month.length == 1) {
+    current_month = '0' + current_month;
+}
+let tempInKelvin;
+let tempInCelsius;
+let fahrenheit;
+let isUsingCurrentLocation = false;
+
+const city_input = document.querySelector('#city-name');
+const dropdown = document.getElementById('dropdown');
+const search_btn = document.querySelector('.search-btn');
+const current_location_btn = document.querySelector('.current-location-btn');
+const current_weather_container = document.getElementById('current-weather');
+const forecast_container = document.getElementById('five-day-forecast');
+const forecast_heading = document.getElementsByClassName('forecast-heading')[0];
+const toggle = document.querySelector('.toggle');
+
+// Function: Show recent cities in the dropdown when input is focused
+function showRecentCities() {
+    dropdown.innerHTML = '';
+    if (recentCities.length > 0) {
+        recentCities.forEach(city => {
+            const cityItem = document.createElement('div');
+            cityItem.innerHTML = city;
+            cityItem.onclick = () => {
+                city_input.value = city;
+                toggleDropdown(false);
+            };
+            cityItem.classList.add('p-[8px]', 'cursor-pointer', 'hover:bg-[#44457a]');
+            dropdown.appendChild(cityItem);
+        });
+        toggleDropdown(true);
+    } else {
+        toggleDropdown(false);
+    }
+}
+
+// Hide recent cities dropdown on clicking outside
+document.addEventListener('click', function (event) {
+    if (!city_input.contains(event.target) && !dropdown.contains(event.target)) {
+        setTimeout(() => toggleDropdown(false), 0);
+    }
+});
+
+function toggleDropdown(show) {
+    dropdown.style.display = show ? 'block' : 'none';
+}
+
+// Add valid city name to localStorage and limit recent list to latest 5 searches
+function addRecentCity(city) {
+    if (!recentCities.includes(city)) {
+        recentCities.push(city);
+        if (recentCities.length > 5) {
+            recentCities.shift();
+        }
+        localStorage.setItem('recentCities', JSON.stringify(recentCities));
+    }
+}
+
+// Calling validateCity function, Changing first letter of city input to Capital
+function processCityInput(){
+    city_name = city_input.value.trim();
+    if (validateCity(city_name)) {
+        const city_name_array = city_name.split(" ");
+        city_name = "";
+        for (let word of city_name_array) {
+            city_name = city_name + word.charAt(0).toUpperCase() + word.slice(1).toLowerCase() + " ";
+        }
+        city_name.trim();
+        fetchWeather();
+    } else {
+        displayCurrentWeather({ error: "No Data! Enter valid city name with letters and spaces only" });
+        forecast_heading.classList.add('hidden');
+        forecast_container.innerHTML = '';
+    }
+}
+
+// Event: Search button click
+search_btn.addEventListener('click', function () {
+    isUsingCurrentLocation = false;
+    processCityInput();
+});
+
+// Event: Enter key press in input area
+city_input.addEventListener('keydown', function (event) {
+    isUsingCurrentLocation = false;
+    if (event.key === "Enter") {
+        toggleDropdown(false);
+        processCityInput();
+    }
+});
+
+// Event: Clicking input area
+city_input.addEventListener('click', function (event) {
+    if(recentCities.length > 0) toggleDropdown(true);
+})
+
+// Fetch current weather using city name
+async function fetchWeather() {
+    // console.log('city', city_name);
+    try {
+        const res = await fetch(`http://api.openweathermap.org/data/2.5/weather?q=${city_name}&appid=${API_KEY}`);
+        current_weather_data = await res.json();
+
+        if (current_weather_data.cod !== 200) {
+            displayCurrentWeather({ error: `${current_weather_data.message.toUpperCase()}!! Please enter valid City Name.` });
+            forecast_heading.classList.add('hidden');
+            forecast_container.classList.add('hidden');
+            return;
+        }
+
+        const weather_obj = {
+            city: city_name,
+            temp: current_weather_data.main.temp,
+            humidity: current_weather_data.main.humidity,
+            windSpeed: current_weather_data.wind.speed,
+            weather: current_weather_data.weather[0].main,
+            weather_icon: current_weather_data.weather[0].icon,
+        };
+
+        displayCurrentWeather(weather_obj);
+        fetchingForecast();
+
+    } catch (err) {
+        console.log(city_name, err);
+        displayCurrentWeather({ error: "SOMETHING WENT WRONG!! Please try again." });
+    }
+}
