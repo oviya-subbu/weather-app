@@ -169,3 +169,29 @@ async function fetchingForecast() {
         alert("Error fetching forecast");
     }
 }
+
+// Display forecast data
+function displayForecast(forecast_weather) {
+    forecast_container.innerHTML = "";
+    if (forecast_weather) {
+        forecast_heading.classList.remove('hidden');
+        forecast_container.classList.remove('hidden');
+
+        forecast_weather.forEach(forecast => {
+            const div = document.createElement('div');
+            div.classList.add('bg-[#2a2a4d]', 'w-[80vw]', 'md:w-[300px]', 'lg:w-[200px]', 'h-[210px]', 'hover:scale-105', 'transition-transform', 'duration-300', 'rounded-[10px]', 'm-2', 'p-2', 'relative');
+
+            div.innerHTML = `
+                <h2 class="font-semibold mb-7"> &#x1F4CD ${forecast.date} </h2>
+                <p> &#x1F321 ${forecast.temp}&degC </p>
+                <p> &#x1F32C ${forecast.windSpeed} </p>
+                <p> &#x1F4A7 ${forecast.humidity} </p>
+                <p class="text-center"><img class="inline absolute top-0 right-0 w-[50px]" src='http://openweathermap.org/img/wn/${forecast.weather_icon}.png' alt='${forecast.weather}' /></p>
+            `;
+            Array.from(div.children).forEach((el) => {
+                el.classList.add('p-1', 'mb-2')
+            })
+            forecast_container.appendChild(div);
+        });
+    }
+}
