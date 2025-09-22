@@ -128,6 +128,50 @@ toggle.addEventListener('click', function () {
     changeTempUnit();
 });
 
+// Display current weather in the UI
+function displayCurrentWeather(weather_obj) {
+    current_weather_container.innerHTML = "";
+    const div = document.createElement('div');
+
+    if (!weather_obj) {
+        div.innerHTML = `<p class='m-2 p-2 text-red-700'>No Data! Please enter a City Name or Use Current location</p>`;
+        current_weather_container.append(div);
+        return;
+    }
+
+    if (weather_obj.error) {
+        div.innerHTML = `<p class='m-2 p-2 text-red-700'>${weather_obj.error}</p>`;
+        current_weather_container.append(div);
+        return;
+    }
+
+    tempInKelvin = weather_obj.temp;
+    tempInCelsius = (tempInKelvin - 273.15).toFixed(1);
+    fahrenheit = ((tempInKelvin - 273.15) * 9 / 5 + 32).toFixed(1);
+
+    div.innerHTML = `
+        <h2 class="font-semibold"> &#x1F4CD ${weather_obj.city} - (${today.getFullYear()}-${current_month}-${today.getDate()}) </h2>
+        <p id='current-temp'> &#x1F321 Temperature: ${tempInCelsius}&degC </p>
+        <p> &#x1F32C Wind Speed: ${weather_obj.windSpeed} </p>
+        <p> &#x1F4A7 Humidity: ${weather_obj.humidity} </p>
+        <div class="absolute top-10 md:top-0 right-0 text-center">
+            <img class="hover:scale-110 transition-all duration-300 md:w-[80px]" src="http://openweathermap.org/img/wn/${weather_obj.weather_icon}.png" alt="${weather_obj.weather}" />
+            <p class="mt-[-10px]">${weather_obj.weather}</p>
+        </div>
+    `;
+    div.classList.add('p-5', 'relative')
+    Array.from(div.children).forEach((el) => {
+        el.classList.add('p-2')
+    })
+
+    if (weather_obj.weather === "Rain") {
+        addRainAnimation(current_weather_container);
+    }
+
+    current_weather_container.append(div);
+    changeTempUnit();
+}
+
 // Fetch current weather using city name
 async function fetchWeather() {
     // console.log('city', city_name);
