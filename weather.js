@@ -121,6 +121,13 @@ function validateCity(city_name) {
     return regex.test(city_name);
 }
 
+// Handle toggle switch for temperature unit
+toggle.addEventListener('click', function () {
+    toggle.firstElementChild.classList.toggle('translate-x-4');
+    toggle.firstElementChild.classList.toggle('to-f');
+    changeTempUnit();
+});
+
 // Fetch current weather using city name
 async function fetchWeather() {
     // console.log('city', city_name);
