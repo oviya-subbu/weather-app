@@ -135,3 +135,37 @@ async function fetchWeather() {
         displayCurrentWeather({ error: "SOMETHING WENT WRONG!! Please try again." });
     }
 }
+
+// Fetch 5-day forecast using city name
+async function fetchingForecast() {
+    const forecast_array = [];
+    if (current_weather_data.cod !== 200) {
+        return;
+    }
+    try {
+        const res = await fetch(`http://api.openweathermap.org/data/2.5/forecast?q=${city_name}&appid=${API_KEY}`);
+        const forecast = await res.json();
+
+        forecast.list.forEach(item => {
+            if (item.dt_txt.split(" ")[1].includes("12:00:00")) {
+                forecast_array.push({
+                    temp: (item.main.temp - 273.15).toFixed(1),
+                    humidity: item.main.humidity,
+                    windSpeed: item.wind.speed,
+                    weather: item.weather[0].main,
+                    weather_icon: item.weather[0].icon,
+                    date: item.dt_txt.split(" ")[0]
+                });
+            }
+        });
+
+        // console.log("Forecast Array: ", forecast_array);
+        displayForecast(forecast_array);
+        if (!isUsingCurrentLocation) {
+            addRecentCity(city_name);
+        }
+
+    } catch (err) {
+        alert("Error fetching forecast");
+    }
+}
