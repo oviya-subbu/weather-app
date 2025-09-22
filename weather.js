@@ -319,3 +319,11 @@ function showError(error) {
             alert("An unknown error occurred.");
     }
 }
+
+// On page load, restore recent cities
+window.onload = function () {
+    const storedCities = localStorage.getItem('recentCities');
+    if (storedCities) {
+        recentCities = JSON.parse(storedCities);
+    }
+};
