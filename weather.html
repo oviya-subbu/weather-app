@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast</title>
+    <link rel="icon" href="cloudy.png">
+    <link href="./src/output.css" rel="stylesheet" />
+    <script src="weather.js" defer></script>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 to-purple-700 flex justify-center text-white">
+
+    <!-- Main Container -->
+    <section id="main" class="w-[90vw] h-auto mx-[30px] my-[10px] bg-[#1f1f38] rounded-[10px]">
+
+        <!-- Header and Temperature Toggle -->
+        <section class="flex justify-between">
+            <div>
+                <h1 class="sm:text-xl md:text-2xl font-extrabold text-indigo-200 m-[15px]">Weather Forecast</h1>
+            </div>
+
+            <!-- Celsius/Fahrenheit toggle -->
+            <div class="text-sm text-indigo-200 m-[15px] mt-[20px] flex justify-evenly w-[100px]">
+                <span>&degC</span>
+                <span class="toggle h-[20px] w-[40px] bg-[#4f46e5] rounded-full caret-transparent cursor-pointer border-2 border-[#7e22ce] hover:border-[#a38fb5] hover:transition-all duration-300 ease-in-out">
+                    <div class="toggle-circle w-[20px] h-[16px] bg-[#cba8eb] rounded-full transition-all duration-300 ease-in-out">
+                    </div>
+                </span>
+                <span>&degF</span>
+            </div>
+        </section>
+
+        <!-- Search and Weather Display -->
+        <section class="current flex flex-wrap w-[100%] h-auto justify-around mb-2 ">
+
+            <!-- Search UI (City Name or Current Location) -->
+            <section id="search-ui" class="bg-[#2a2a4d] mb-[10px] w-[80vw] md:w-[30%] flex flex-col rounded-[10px] relative">
+                <label for="" class="text-indigo-300 mx-3 mt-2 mb-1">Enter a City Name</label>
+                <input type="text" id="city-name" placeholder="Enter city name" onfocus="showRecentCities()" autocomplete="off" class="bg-[#44457a] p-2 text-gray-300 rounded-[10px] m-3 focus:border-none focus:outline-none">
+                
+                <!-- Dropdown for recent cities -->
+                <div id="dropdown" class="dropdown hidden absolute border border-solid border-[#ccc] w-[94%] top-[90px] z-50 mx-3 bg-gray-900 rounded-[5px]"> </div>
+
+                <!-- Search Button -->
+                <button class="search-btn bg-gradient-to-r from-[#7e22ce] to-[#ec4899] px-2 py-1.5 m-3 rounded-[10px] font-semibold hover:bg-none hover:bg-pink-500 hover:scale-102 transition-all duration-300">Search</button>
+
+                <div class="text-center">OR</div>
+
+                <!-- Current Location Button -->
+                <button class="current-location-btn bg-indigo-800 px-2 py-1.5 m-3 mb-5 rounded-[10px] font-semibold hover:bg-none hover:bg-indigo-700 hover:scale-102 transition-all duration-300">Use Current Location</button>
+            </section>
+
+            <!-- Current Weather Display -->
+            <section id="current-weather" class="relative overflow-hidden bg-[#302f54] w-[80vw] md:w-[60%] rounded-[10px] shadow-[inset_0_0_10px_#5a4dbc]">
+                <p class='m-2 p-2'>Please search for a city or use your current location.</p>
+                <div></div>
+            </section>
+        </section>
+    </section>
+
+</body>
+</html>
